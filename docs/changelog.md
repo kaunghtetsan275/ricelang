@@ -3,7 +3,7 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
-## Unreleased
+## 0.6.1 — Thai syllable fixes
 
 - Thai syllables: fixed เคลม (was เค|ลม), มังสวิรัติ (was มังส|วิ|รัติ) and
   พาสปอร์ต (was พา|สปอร์ต). Clusters may follow a written pre-vowel, a
