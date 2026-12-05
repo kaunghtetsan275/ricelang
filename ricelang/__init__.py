@@ -10,7 +10,7 @@ from .detect import detect, predict
 from .syllable import spoken_thai
 from .tokenize import Tokenize, tokenize
 
-__version__ = "0.6.1"
+__version__ = "0.6.2"
 
 __all__ = [
     "cvt2uni",

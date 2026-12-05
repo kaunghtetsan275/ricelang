@@ -3,7 +3,7 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
-## Unreleased
+## 0.6.2 — Thai spoken syllables
 
 - New: Thai spoken syllables. `tokenize(text, lang="th", form="spoken")` (and
   `ricelang tokenize --form spoken`) splits a hidden vowel's consonant off
