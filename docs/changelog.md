@@ -3,7 +3,7 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
-## Unreleased
+## 0.6.0 — Thai, Lao and Khmer syllables
 
 - New: Thai, Lao and Khmer syllable splitting, `tokenize(text, lang="th" |
   "lo" | "km")` and `ricelang tokenize --lang th`. Lossless; see the
@@ -11,9 +11,6 @@ GitHub releases mirror this changelog and link to the diffs:
   khmer-nltk. Bundles `model/syllables_th.tsv` (PyThaiNLP syllable list and
   TNC frequencies, both CC0). The JS package gets the same splitters.
 - Fixed a ruff error in the 0.5.1 tests that failed CI.
-
-### Drop Python 3.10
-
 - Bumped `requires-python` from `>=3.10` to `>=3.11`.
 - This clears 17 Dependabot alerts (1 high, 12 medium, 4 low) on filelock.
   The fix, filelock 4.2.1, requires Python 3.11+ and has no 3.10 backport.
