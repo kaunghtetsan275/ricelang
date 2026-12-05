@@ -3,6 +3,13 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
+## 0.5.1 — Syllable tokenizer fix
+
+- Fixed `tokenize(form="syllable")` splitting off a final consonant written
+  with dot below (U+1037) before asat (U+103A), the order Unicode recommends
+  (UTN #11): `ကြည့်` was `['ကြ', 'ည့်']`, now `['ကြည့်']`. Applies to the
+  `mm`, `mon` and `shan` patterns; the JS port has the same fix.
+
 ## 0.5.0 — Audit fixes and CI hardening
 
 - Changed the Adlam / Fulani script-rule label from `ff` to ISO-639-3
