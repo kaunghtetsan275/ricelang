@@ -7,6 +7,7 @@ Subcommands map 1:1 onto the public library functions:
     ricelang convert --to zg "ထမင်းစားပြီးပြီလား"
     ricelang convert --to uni "ထမင္းစားၿပီးၿပီလား"
     ricelang tokenize "ဖေဖေနဲ့မေမေ"                         # syllable, lang=mm
+    ricelang tokenize --lang th "สวัสดีครับ"                 # Thai syllables (also lo, km)
     ricelang tokenize --form word "ဖေဖေနဲ့မေမေ"
     ricelang tokenize --form bpe "Pathian nih van"          # multilingual BPE
     ricelang tokenize --form bpe --lang mya "ဖေဖေနဲ့မေမေ"   # per-language BPE
@@ -126,7 +127,7 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--form", default="syllable", choices=("syllable", "word", "bpe"),
                    help="tokenization style (default: syllable)")
     t.add_argument("--lang", default="mm",
-                   help="for syllable: mm|karen|mon|shan. "
+                   help="for syllable: mm|karen|mon|shan|th|lo|km. "
                         "for bpe: multi (default) or an ISO 639-3 code with a bundled model")
     t.set_defaults(func=_cmd_tokenize)
 

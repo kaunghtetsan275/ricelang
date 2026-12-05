@@ -6,7 +6,11 @@
 Raw syllable tools vs the thai-writing data. Gold count = romanisation hyphen parts.
 Metrics per language: lossless (units join back to the text), count match vs hyphenated rom,
 agreement with the app's final accepted split (data/lessons/syl), speed."""
-import json, re, sys, time, warnings
+import json
+import re
+import sys
+import time
+import warnings
 from pathlib import Path
 warnings.filterwarnings("ignore")
 sys.stdout.reconfigure(encoding="utf-8")
@@ -32,13 +36,16 @@ def ja(w):
     import pykakasi
     return [i["orig"] for i in pykakasi.kakasi().convert(w)]
 
-TOOLS = {"th": ("pythainlp 5.4.0", th), "menu": ("pythainlp 5.4.0", th), "lo": ("laonlp 1.3.0", lo),
-         "km": ("khmer-nltk seg_kcc", km), "my": ("ricelang mm", rl("mm")), "ksw": ("ricelang karen", rl("karen")),
+TOOLS = {"th": ("pythainlp 5.4.0", th), "th ": ("ricelang th", rl("th")),
+         "menu": ("pythainlp 5.4.0", th), "menu ": ("ricelang th", rl("th")),
+         "lo": ("laonlp 1.3.0", lo), "lo ": ("ricelang lo", rl("lo")),
+         "km": ("khmer-nltk seg_kcc", km), "km ": ("ricelang km", rl("km")), "my": ("ricelang mm", rl("mm")), "ksw": ("ricelang karen", rl("karen")),
          "zh": ("char split", zh), "ko": ("block split", ko), "ja": ("pykakasi", ja)}
 
 def nospace(s): return re.sub(r"\s", "", s)
 
 for code, (name, f) in TOOLS.items():
+    code = code.strip()
     seg = json.loads((root / f"data/lessons/seg/{code}.json").read_text("utf8"))
     syl = json.loads((root / f"data/lessons/syl/{code}.json").read_text("utf8"))
     words = sorted({(t, r) for s in seg.values() for t, r in s if not t.startswith("{") and "_" not in t})

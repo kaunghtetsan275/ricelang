@@ -25,7 +25,9 @@ def test_burmese_dot_below_then_asat(text, expected):
 
 @pytest.mark.parametrize("text,expected", CASES)
 def test_burmese_asat_then_dot_below(text, expected):
-    swap = lambda s: s.replace(DOT + ASAT, ASAT + DOT)
+    def swap(s):
+        return s.replace(DOT + ASAT, ASAT + DOT)
+
     assert tokenize(swap(text)) == [swap(t) for t in expected]
 
 

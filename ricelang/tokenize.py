@@ -9,7 +9,7 @@ from typing import Literal
 
 import pycrfsuite
 
-Lang = Literal["mm", "karen", "mon", "shan"]
+Lang = Literal["mm", "karen", "mon", "shan", "th", "lo", "km"]
 Form = Literal["syllable", "word", "bpe"]
 
 _KAREN_CONSONANT = "ကခဂဃငစဆၡညတထဒနပဖဘမယရလဝသဟအဧၦ"
@@ -34,6 +34,13 @@ _MON_SYLLABLE_RE = re.compile(
 _LATIN_AFTER_BURMESE_RE = re.compile(r"(?<=[က-ၴ])([a-zA-Z0-9])")
 _DIGIT_RUN_RE = re.compile(r"([0-9၀-၉])\s+([0-9၀-၉])\s*")
 _DIGIT_PLUS_RE = re.compile(r"([0-9၀-၉])\s+(\+)")
+
+# Thai, Lao and Khmer use the grammar-based splitters in ricelang.syllable.
+_GRAMMAR_LANGS = {
+    "th": "thai", "thai": "thai", "tha": "thai",
+    "lo": "lao", "lao": "lao",
+    "km": "khmer", "khmer": "khmer", "khm": "khmer",
+}
 
 _LANG_TO_RE = {
     "mm": _BURMESE_SYLLABLE_RE,
@@ -127,7 +134,9 @@ def tokenize(text: str, lang: str = "mm", form: Form = "syllable") -> list[str]:
     """Tokenize `text` into syllables (default), words, or BPE subwords.
 
     - ``form="syllable"`` — regex-based syllable split. ``lang`` must be one
-      of ``"mm"``, ``"karen"``, ``"mon"``, ``"shan"``.
+      of ``"mm"``, ``"karen"``, ``"mon"``, ``"shan"``, or ``"th"``, ``"lo"``,
+      ``"km"`` (also ``"thai"``, ``"lao"``, ``"khmer"``). Thai, Lao and Khmer
+      are lossless: tokens join back to the text minus its whitespace.
     - ``form="word"`` — CRF-based word segmentation (Burmese only).
     - ``form="bpe"`` — Byte-Pair Encoding subwords. ``lang`` selects the
       bundled tokenizer: ``"multi"`` (default for BPE) uses the multilingual
@@ -149,6 +158,9 @@ def tokenize(text: str, lang: str = "mm", form: Form = "syllable") -> list[str]:
         } else "multi"
         return _bpe_tokenizer(bpe_lang).encode(text).tokens
 
+    if lang in _GRAMMAR_LANGS:
+        from . import syllable
+        return getattr(syllable, f"syllables_{_GRAMMAR_LANGS[lang]}")(text)
     pattern = _LANG_TO_RE.get(lang)
     if pattern is None:
         raise ValueError(f"unsupported lang: {lang!r}")
