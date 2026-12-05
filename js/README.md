@@ -1,10 +1,12 @@
 # ricelang
 
-Regex-based **syllable tokenization** for Burmese and Myanmar-script ethnic
-languages — **Karen, Mon, Shan**. A faithful JS/TS port of the syllable
-tokenizer in the [`ricelang`](https://pypi.org/project/ricelang/) Python package.
+**Syllable tokenization** for Burmese and Myanmar-script ethnic languages —
+**Karen, Mon, Shan** — and **Thai, Lao, Khmer**. A faithful JS/TS port of the
+syllable tokenizer in the [`ricelang`](https://pypi.org/project/ricelang/)
+Python package.
 
-Zero dependencies. Output matches the Python package token-for-token.
+Zero dependencies. Output matches the Python package token-for-token. The
+Thai syllable list makes the bundle about 340 KB.
 
 ```bash
 npm install ricelang
@@ -17,6 +19,9 @@ tokenize("မလုပ်တတ်ဘူး")            // ["မ", "လုပ�
 tokenize("Khatta မလုပ်တတ်ဘူး")     // ["Khatta", "မ", "လုပ်", "တတ်", "ဘူး"]
 tokenize("တၢ်မ့ၢ်တၢ်တီ", "karen")  // ["တၢ်", "မ့ၢ်", "တၢ်", "တီ"]
 tokenize("မႂ်ႇသုင်ၶႃႈ", "shan")    // ["မႂ်ႇ", "သုင်", "ၶႃႈ"]
+tokenize("สวัสดีครับ", "th")        // ["สวัส", "ดี", "ครับ"]
+tokenize("ສະບາຍດີ, ເຈົ້າ", "lo")    // ["ສະ", "ບາຍ", "ດີ", ",", "ເຈົ້າ"]
+tokenize("សួស្តី សប្បាយទេ?", "km")  // ["សួ", "ស្តី", "ស", "ប្បាយ", "ទេ", "?"]
 
 hasMyanmar("Khatta မလုပ်")          // true
 ```
@@ -25,8 +30,10 @@ hasMyanmar("Khatta မလုပ်")          // true
 
 ### `tokenize(text, lang?)` → `string[]`
 Split into syllables. `lang` is one of `"mm"` (Burmese, default), `"karen"`,
-`"mon"`, `"shan"`. Latin runs, digits and punctuation are kept as their own
-tokens. `syllables` is an alias.
+`"mon"`, `"shan"`, `"th"`, `"lo"`, `"km"` (also `"thai"`, `"lao"`,
+`"khmer"`). Latin runs, digits and punctuation are kept as their own tokens.
+Thai, Lao and Khmer never drop text. `syllables` is an alias;
+`syllablesThai`, `syllablesLao` and `syllablesKhmer` are exported too.
 
 ### `hasMyanmar(text)` → `boolean`
 True if the text contains any Myanmar-family script character (main block +

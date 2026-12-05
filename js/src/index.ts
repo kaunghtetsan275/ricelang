@@ -1,14 +1,25 @@
 /**
  * ricelang — syllable tokenization for Burmese and Myanmar-script ethnic
- * languages (Karen, Mon, Shan). A faithful port of the regex-based syllable
- * tokenizer from the `ricelang` Python package (https://pypi.org/project/ricelang/).
+ * languages (Karen, Mon, Shan), Thai, Lao and Khmer. A faithful port of the
+ * syllable tokenizer from the `ricelang` Python package
+ * (https://pypi.org/project/ricelang/).
  *
  * Only the regex syllable tokenizer is ported. The Python package's CRF word
  * segmentation, BPE, and fastText language detection require bundled models and
  * are out of scope here.
  */
 
-export type Lang = "mm" | "karen" | "mon" | "shan"
+import { syllablesKhmer, syllablesLao, syllablesThai } from "./syllable.ts"
+
+export { syllablesKhmer, syllablesLao, syllablesThai }
+
+export type Lang = "mm" | "karen" | "mon" | "shan" | "th" | "lo" | "km"
+
+const GRAMMAR_LANGS: Record<string, (text: string) => string[]> = {
+  th: syllablesThai, thai: syllablesThai, tha: syllablesThai,
+  lo: syllablesLao, lao: syllablesLao,
+  km: syllablesKhmer, khmer: syllablesKhmer, khm: syllablesKhmer,
+}
 
 // Consonant sets per language (verbatim from ricelang/tokenize.py).
 const KAREN_CONSONANT = "ကခဂဃငစဆၡညတထဒနပဖဘမယရလဝသဟအဧၦ"
@@ -41,7 +52,7 @@ const LATIN_AFTER_BURMESE_RE = /(?<=[က-ၴ])([a-zA-Z0-9])/gu
 const DIGIT_RUN_RE = /([0-9၀-၉])\s+([0-9၀-၉])\s*/gu
 const DIGIT_PLUS_RE = /([0-9၀-၉])\s+(\+)/gu
 
-const LANG_TO_RE: Record<Lang, RegExp> = {
+const LANG_TO_RE: Record<"mm" | "karen" | "mon" | "shan", RegExp> = {
   mm: BURMESE_SYLLABLE_RE,
   karen: KAREN_SYLLABLE_RE,
   shan: SHAN_SYLLABLE_RE,
@@ -57,11 +68,16 @@ export function hasMyanmar(text: string): boolean {
 }
 
 /**
- * Split `text` into syllables for a Myanmar-family language.
+ * Split `text` into syllables. `lang`: "mm" (default), "karen", "mon",
+ * "shan", "th", "lo" or "km" (also "thai", "lao", "khmer").
  * Latin runs and punctuation are kept as their own tokens (not split).
+ * Thai, Lao and Khmer are lossless: tokens join back to the text minus its
+ * whitespace.
  */
-export function tokenize(text: string, lang: Lang = "mm"): string[] {
-  const pattern = LANG_TO_RE[lang]
+export function tokenize(text: string, lang: Lang | "thai" | "tha" | "lao" | "khmer" | "khm" = "mm"): string[] {
+  const grammar = GRAMMAR_LANGS[lang]
+  if (grammar) return grammar(text)
+  const pattern = LANG_TO_RE[lang as keyof typeof LANG_TO_RE]
   if (!pattern) throw new Error(`unsupported lang: ${lang}`)
   let line = text.replace(pattern, " $1$2").trim()
   line = line.replace(LATIN_AFTER_BURMESE_RE, " $1")

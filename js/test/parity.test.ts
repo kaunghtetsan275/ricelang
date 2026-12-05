@@ -2,6 +2,7 @@
 // Expected values are produced by ricelang (python) and pasted here.
 import { tokenize } from "../src/index.ts"
 import assert from "node:assert"
+import { readFileSync } from "node:fs"
 
 const CASES: [string, "mm" | "karen" | "mon" | "shan", string[]][] = [
   ["မလုပ်တတ်ဘူး", "mm", ["မ", "လုပ်", "တတ်", "ဘူး"]],
@@ -29,3 +30,15 @@ for (const [text, lang, expected] of CASES) {
   pass++
 }
 console.log(`parity ok: ${pass}/${CASES.length} cases match Python ricelang`)
+
+// Thai, Lao, Khmer: fixtures written from the Python output by
+// scripts/export_js_syllables.py.
+const fixtures: [string, "th" | "lo" | "km", string[]][] = JSON.parse(
+  readFileSync(new URL("./fixtures_th_lo_km.json", import.meta.url), "utf8"),
+)
+let fx = 0
+for (const [text, lang, expected] of fixtures) {
+  assert.deepStrictEqual(tokenize(text, lang), expected, `tokenize(${JSON.stringify(text)}, ${lang})`)
+  fx++
+}
+console.log(`parity ok: ${fx}/${fixtures.length} Thai/Lao/Khmer fixtures match Python ricelang`)

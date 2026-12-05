@@ -46,13 +46,18 @@ Tokenize text. The `--form` flag picks the algorithm; `--lang` picks the
 target language.
 
 ```sh
-# syllable (default) — Burmese/Karen/Mon/Shan
+# syllable (default) — Burmese/Karen/Mon/Shan/Thai/Lao/Khmer
 ricelang tokenize "ဖေဖေနဲ့မေမေ"
 # ဖေ
 # ဖေ
 # နဲ့
 # မေ
 # မေ
+
+ricelang tokenize --lang th "สวัสดีครับ"
+# สวัส
+# ดี
+# ครับ
 
 # word — CRF segmentation, Burmese only
 ricelang tokenize --form word "ဖေဖေနဲ့မေမေ၏ကျေးဇူး"
@@ -71,7 +76,8 @@ ricelang tokenize --form bpe --lang mya "ဖေဖေနဲ့မေမေ"
 
 The `--lang` accepts:
 
-- For `--form syllable`: `mm`, `karen`, `mon`, `shan` (legacy codes)
+- For `--form syllable`: `mm`, `karen`, `mon`, `shan` (legacy codes), and
+  `th`, `lo`, `km` (also `thai`, `lao`, `khmer`)
 - For `--form bpe`: any ISO 639-3 code with a bundled BPE
   (`multi`, `mya`, `ksw`, `pwo`, `kvq`, `cnh`, `cfm`, `ctd`, `eky`, `shn`,
   `eng`, `hin`, `khm`, `lao`, `msa`, `tam`, `tgl`, `tha`, `vie`, `zho`,

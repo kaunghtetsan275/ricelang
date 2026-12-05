@@ -12,3 +12,6 @@ site/
 # js package
 js/node_modules/
 js/dist/
+
+# test data downloaded by scripts/eval_syllables.py
+.cache/

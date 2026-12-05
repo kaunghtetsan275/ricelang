@@ -306,7 +306,8 @@ def _thai_valid() -> list[tuple]:
                 w, _, n = line.partition("	")
                 counts[w] = int(n)
         top = max(counts.values())
-        cost = {w: ((1.0 + _TH_FREQ_WEIGHT * math.log((top + 1) / (n + 1))) if n else _TH_UNSEEN)
+        # rounded so the JS port, which ships these costs, gets the same numbers
+        cost = {w: round((1.0 + _TH_FREQ_WEIGHT * math.log((top + 1) / (n + 1))) if n else _TH_UNSEEN, 4)
                 for w, n in counts.items()}
         _th_valid = [(_SetPattern(frozenset(cost)), cost.__getitem__), (_TH_GRAMMAR, _TH_GRAMMAR_COST)]
     return _th_valid

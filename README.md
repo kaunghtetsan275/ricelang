@@ -230,8 +230,21 @@ pds.tokenize("ဖေဖေနဲ့မေမေ၏ကျေးဇူးတရာ
 
 ```
 
-Syllable-level tokenization supports 4 languages (Burmese, Karen, Mon, Shan)
-via the legacy `lang` argument: `"mm"`, `"karen"`, `"mon"`, `"shan"`.
+```python
+# syllable level tokenization for Thai, Lao and Khmer
+pds.tokenize("สวัสดีครับ ราคา 1,500 บาท!!", lang="th")
+>> ['สวัส', 'ดี', 'ครับ', 'รา', 'คา', '1,500', 'บาท', '!!']
+pds.tokenize("ສະບາຍດີ, ມື້ນີ້ 10 ໂມງ", lang="lo")
+>> ['ສະ', 'ບາຍ', 'ດີ', ',', 'ມື້', 'ນີ້', '10', 'ໂມງ']
+pds.tokenize("សួស្តី សប្បាយទេ?", lang="km")
+>> ['សួ', 'ស្តី', 'ស', 'ប្បាយ', 'ទេ', '?']
+```
+
+Syllable-level tokenization supports 7 languages: Burmese, Karen, Mon and
+Shan (`"mm"`, `"karen"`, `"mon"`, `"shan"`), and Thai, Lao and Khmer (`"th"`,
+`"lo"`, `"km"`). Thai, Lao and Khmer never drop text: tokens join back to the
+input minus its whitespace. See [the tokenization guide](https://kaunghtetsan275.github.io/ricelang/guide/tokenization/)
+for how they compare with PyThaiNLP, LaoNLP and khmer-nltk.
 Word-level tokenization (CRF-based) supports only Burmese.
 
 ```python
