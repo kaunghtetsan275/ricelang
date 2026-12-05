@@ -246,7 +246,10 @@ def syllables_khmer(text: str) -> list[str]:
 _TH_C = "ก-ฮ"
 _TH_T = "[่-๋]"                          # tone marks
 _th_onset = f"(?:[หอ](?=[งญนมยรลว]))?[{_TH_C}](?:[รลว](?=[ะ-ฺ็-๋าำ]))?"
-_th_final = f"(?:[{_TH_C}](?:[{_TH_C}]{{0,2}}[ิุ]?์)?)"   # จันทร์, ซอฟท์, ศักดิ์
+# After เ แ โ the vowel is already written, so a true cluster (กร กล กว ...)
+# may come straight before the final: เคลม, เปลง, โกรธ.
+_th_onset_pre = f"(?:[หอ](?=[งญนมยรลว]))?(?:[กขคตปพผบดฟท][รลว]|[{_TH_C}])"
+_th_final = f"(?:(?:[{_TH_C}]์)?[{_TH_C}](?:[{_TH_C}]{{0,2}}[ิุ]?์)?)"   # จันทร์, ซอฟท์, ศักดิ์
 _th_rue = "[ฤฦ]ๅ?"                   # ฤ ฦ (ๅ)
 
 
@@ -264,13 +267,13 @@ _TH_GRAMMAR = re.compile(
     + f"|{_TH_T}?(?:า{_th_final}?|ำ|ะ|อ{_th_final}?|ว{_th_final}|{_th_final})"
     + f"|{_th_rue}{_th_final}?"                                        # กฤษ
     + ")"
-    + f"|เ{_th_onset}(?:{_TH_T}?าะ?|{_TH_T}?ะ|็{_th_final}"
+    + f"|เ{_th_onset_pre}(?:{_TH_T}?าะ?|{_TH_T}?ะ|็{_th_final}"
     + "|" + _thv("ี") + f"ย{_th_final}?"                         # เ-ีย
     + "|" + _thv("ื") + f"อ{_th_final}?"                         # เ-ือ
     + "|" + _thv("ิ") + f"{_th_final}?"                          # เ-ิ
     + f"|{_TH_T}?อะ?|{_TH_T}?{_th_final}?)"
-    + f"|(?:แ|เเ){_th_onset}(?:็{_th_final}|{_TH_T}?ะ|{_TH_T}?{_th_final}?)"
-    + f"|โ{_th_onset}{_TH_T}?(?:ะ|{_th_final})?"
+    + f"|(?:แ|เเ){_th_onset_pre}(?:็{_th_final}|{_TH_T}?ะ|{_TH_T}?{_th_final}?)"
+    + f"|โ{_th_onset_pre}{_TH_T}?(?:ะ|{_th_final})?"
     + f"|[ใไ]{_th_onset}{_TH_T}?(?:ย)?"
     + f"|{_th_rue}{_TH_T}?{_th_final}?"
     + ")"
@@ -295,6 +298,20 @@ _TH_UNSEEN = 1.25        # cost of a listed syllable never seen in the TNC
 _TH_GRAMMAR_COST = 2.0   # cost of a syllable only the grammar knows
 
 
+# A listed syllable ending in two consonants with no silencer (มังส, a Pali
+# form) usually lends its last consonant to the next syllable: มัง|สวิ|รัติ.
+_TH_TWO_FINALS = re.compile(f"[ั-ฺาำ็-๋](?![ยวอ])[{_TH_C}][{_TH_C}]$")  # not ย ว อ, which are vowels there
+_TH_ODD_COST = 1.0   # tuned on the Han-solo set
+# A listed syllable starting with s + stop (สปอร์ต, สกี) is a loanword
+# cluster; mid-word the ส more often ends the syllable before: พาส|ปอร์ต.
+_TH_S_CLUSTER = re.compile("ส[กคตทปพ]")
+_TH_S_COST = 0.9     # tuned on the Han-solo set
+
+
+def _th_penalty(run: str, i: int, j: int) -> float:
+    return _TH_S_COST if i > 0 and _TH_S_CLUSTER.match(run, i) else 0.0
+
+
 def _thai_valid() -> list[tuple]:
     global _th_valid
     if _th_valid is None:
@@ -309,6 +326,9 @@ def _thai_valid() -> list[tuple]:
         # rounded so the JS port, which ships these costs, gets the same numbers
         cost = {w: round((1.0 + _TH_FREQ_WEIGHT * math.log((top + 1) / (n + 1))) if n else _TH_UNSEEN, 4)
                 for w, n in counts.items()}
+        for w in cost:
+            if _TH_TWO_FINALS.search(w):
+                cost[w] = round(cost[w] + _TH_ODD_COST, 4)
         _th_valid = [(_SetPattern(frozenset(cost)), cost.__getitem__), (_TH_GRAMMAR, _TH_GRAMMAR_COST)]
     return _th_valid
 
@@ -331,4 +351,4 @@ def _thai_post(toks: list[tuple[str, int, bool]]) -> list[tuple[str, int, bool]]
 
 def syllables_thai(text: str) -> list[str]:
     """Split Thai text into written syllables: ``สวัสดี`` -> ``['สวัส', 'ดี']``."""
-    return _scan(text, _TH_SCRIPT, _thai_valid(), 12, _TH_ATTACH, post=_thai_post)
+    return _scan(text, _TH_SCRIPT, _thai_valid(), 12, _TH_ATTACH, _th_penalty, post=_thai_post)

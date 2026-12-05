@@ -3,6 +3,14 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
+## Unreleased
+
+- Thai syllables: fixed เคลม (was เค|ลม), มังสวิรัติ (was มังส|วิ|รัติ) and
+  พาสปอร์ต (was พา|สปอร์ต). Clusters may follow a written pre-vowel, a
+  silent consonant may come before the final (ปอร์ต), and Pali double finals
+  and s+stop loan clusters lend their consonant to the neighbouring syllable.
+  Han-solo test F1 0.979 → 0.981.
+
 ## 0.6.0 — Thai, Lao and Khmer syllables
 
 - New: Thai, Lao and Khmer syllable splitting, `tokenize(text, lang="th" |

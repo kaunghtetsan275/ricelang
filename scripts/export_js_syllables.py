@@ -39,6 +39,8 @@ lines = [
     f"export const TH_SCRIPT = {json.dumps(S._TH_SCRIPT)}",
     f"export const TH_GRAMMAR = {json.dumps(src(S._TH_GRAMMAR), ensure_ascii=False)}",
     f"export const TH_GRAMMAR_COST = {S._TH_GRAMMAR_COST}",
+    f"export const TH_S_CLUSTER = {json.dumps(src(S._TH_S_CLUSTER), ensure_ascii=False)}",
+    f"export const TH_S_COST = {S._TH_S_COST}",
     f"export const TH_ABBREV = {json.dumps(src(S._TH_ABBREV), ensure_ascii=False)}",
     "// Thai syllable list: syllable and cost, tab-separated, one per line.",
     "export const TH_SYLLABLES = " + json.dumps("\n".join(f"{w}\t{th_cost(w)!r}" for w in th_words), ensure_ascii=False),
@@ -55,7 +57,7 @@ km_syl = ["ស", "ប្បាយ", "ខ្ញុំ", "ស្រ", "លាញ�
 cases = {
     "th": ["สวัสดีครับ", "ผัดกะเพรา", "มหาวิทยาลัย", "ตลาด", "บอกว่า", "ซอฟท์แอนด์เซฟ", "จริงๆ", "กรุงเทพฯ",
            "มากกก", "โว้ยย", "ไป รพ. กัน", "ราคา 1,500 บาท!!", "โทร 088-888-8888 ได้เลยค่ะ 😂👍🏻 iPhone15 ... (ด่วน!)",
-           "เเละ", "พลาสติก", "ศรีนครินทร์", "เทรล", "ฯลฯ", "ก็ได้", "กฤษณ์"],
+           "เเละ", "พลาสติก", "เคลม", "มังสวิรัติ", "พาสปอร์ต", "เพนิซิลลิน", "ศรีนครินทร์", "เทรล", "ฯลฯ", "ก็ได้", "กฤษณ์"],
     "lo": ["ສະບາຍດີ", "ຄຳບອກ", "ມະນຸດວານອນ", "ຈິດວິທະຍາ", "ທຳຂວັນ", "ຫຍັງ?", "ມື້ນີ້ 10 ໂມງ", "ເຄສ", "ກິເລສ", "ໄພຣເວດ",
            "ລາຄາ 3.500 ກີບ, OK? ໄປໃສ... (ດ່ວນ!) ໆ", "ອາເມລິກາ", "ງົມງວາຍ", "ກອບຟ໌", "ໂມໂນປົລ"],
     "km": ["សប្បាយ", "ក្រហម", "ច័ន្ទ", "អាទិត្យ", "ស្ត្រី", "បុរស", "បៃតង", "មាបង្កើត", "សេដ្ឋកិច្ចក្រៅប្រព័ន្ធ", "ឱ្យ",

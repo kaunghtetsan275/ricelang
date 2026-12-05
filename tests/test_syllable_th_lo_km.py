@@ -83,6 +83,10 @@ def test_khmer(text, expected):
     ("โว้ยย", ["โว้ยย"]),
     ("ไป รพ. กัน", ["ไป", "รพ.", "กัน"]),   # abbreviation keeps its dot
     ("ราคา 1,500 บาท!!", ["รา", "คา", "1,500", "บาท", "!!"]),
+    ("เคลม", ["เคลม"]),                    # cluster after a pre-vowel
+    ("มังสวิรัติ", ["มัง", "สวิ", "รัติ"]),
+    ("พาสปอร์ต", ["พาส", "ปอร์ต"]),         # silent ร์ before the final
+    ("เพนิซิลลิน", ["เพ", "นิ", "ซิล", "ลิน"]),
 ])
 def test_thai(text, expected):
     assert tokenize(text, lang="th") == expected

@@ -195,6 +195,11 @@ function thaiValid(): Valid[] {
 }
 
 const TH_ATTACH = new RegExp(`[${G.TH_SCRIPT}]`, "u")
+const TH_S_CLUSTER = new RegExp(`^(?:${G.TH_S_CLUSTER})`, "u")
+
+function thPenalty(run: string, i: number, _j: number): number {
+  return i > 0 && TH_S_CLUSTER.test(run.slice(i)) ? G.TH_S_COST : 0
+}
 const TH_ABBREV = anchored(G.TH_ABBREV)
 
 function thaiPost(toks: Tok[]): Tok[] {
@@ -210,5 +215,5 @@ function thaiPost(toks: Tok[]): Tok[] {
 
 /** Split Thai text into written syllables: `สวัสดี` → `["สวัส", "ดี"]`. */
 export function syllablesThai(text: string): string[] {
-  return scan(text, G.TH_SCRIPT, thaiValid(), 12, TH_ATTACH, undefined, thaiPost)
+  return scan(text, G.TH_SCRIPT, thaiValid(), 12, TH_ATTACH, thPenalty, thaiPost)
 }

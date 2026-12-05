@@ -60,7 +60,7 @@ How they compare, measured on 2026-12-05 with `scripts/eval_syllables.py`
 
 | Language | Test | ricelang | Other tools |
 |---|---|---|---|
-| Thai | Han-solo test set (CC-BY-4.0), syllable F1 | **0.979** (Thai syllables only: **0.985**) | PyThaiNLP 5.4 `han_solo` 0.971 (trained on this set), `dict` 0.939, `ssg` 0.920 |
+| Thai | Han-solo test set (CC-BY-4.0), syllable F1 | **0.981** (Thai syllables only: **0.987**) | PyThaiNLP 5.4 `han_solo` 0.971 (trained on this set), `dict` 0.939, `ssg` 0.920 |
 | Lao | 27,592 LaoNLP dictionary words | drops nothing; agrees with LaoNLP on 98.1% | LaoNLP 1.3.0 drops text from 338 words (`ເຄສ` → nothing, `ມື້ນີ້ 10 ໂມງ` loses `10`) and reads ເ-C-ລ-V as one syllable (ເຈລະຈາ) |
 | Khmer | Royal Academy dictionary, syllable count of 37,347 words | **68.6%** | khmer-nltk 1.6 `seg_kcc` (character clusters) 21.6%; khmer-nltk has no syllable splitter |
 
