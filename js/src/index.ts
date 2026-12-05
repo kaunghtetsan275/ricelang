@@ -22,7 +22,7 @@ const VIRAMA = "္" // ္  (Myanmar sign virama / "stacker")
 const ASAT = "်" // ်  (Myanmar sign asat)
 const DOT_BELOW = "့" // ့  (Myanmar sign dot below); before asat in UTN #11 order
 
-// (?<![VIRAMA])([consonant])(?![ASAT VIRAMA])  |  ([others])
+// (?<![VIRAMA])([consonant])(?![ASAT VIRAMA]|DOT_BELOW ASAT)  |  ([others])
 const BURMESE_SYLLABLE_RE = new RegExp(
   `(?<![${VIRAMA}])([${BURMESE_CONSONANT}])(?![${ASAT}${VIRAMA}]|${DOT_BELOW}${ASAT})|([${BURMESE_OTHERS}])`,
   "gu",
