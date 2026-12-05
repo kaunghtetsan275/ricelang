@@ -387,7 +387,7 @@ def _th_hidden(c1: str, c2: str, rest: str, pre: bool = False) -> bool:
         return False
     heard = _TH_SILENT.sub("", rest)
     tail = heard[heard.index(c2) + 1:] if c2 in heard else ""   # องค์, แพทย์, เพชร: c2 is the final
-    if (not tail and not (pre and rest[0] in "ใไ")) or tail.startswith("ร") and c2 == "ร":   # สม; ไสว; กรรม
+    if (not tail and not (pre and rest[0] in "ใไ" and c2 != "ย")) or tail.startswith("ร") and c2 == "ร":   # สม; ไสว but ไทย; กรรม
         return False
     if c2 == "ว" and _TH_CONS.fullmatch(tail):        # สวน: ว is the vowel -ua-
         return False

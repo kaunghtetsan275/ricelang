@@ -231,7 +231,7 @@ function thHidden(c1: string, c2: string, rest: string, pre = false): boolean {
   const heard = rest.replace(TH_SILENT, "")
   const k = heard.indexOf(c2)
   const tail = k >= 0 ? heard.slice(k + 1) : ""
-  if ((!tail && !(pre && "ใไ".includes(rest[0]))) || (tail.startsWith("ร") && c2 === "ร")) return false
+  if ((!tail && !(pre && "ใไ".includes(rest[0]) && c2 !== "ย")) || (tail.startsWith("ร") && c2 === "ร")) return false
   if (c2 === "ว" && TH_CONS.test(tail)) return false
   return TH_GRAMMAR.test(rest)
 }

@@ -71,7 +71,7 @@ for _ in range(150):
     cases["lo"].append("".join(random.choices(lo_syl, k=random.randint(1, 6))))
     cases["km"].append("".join(random.choices(km_syl, k=random.randint(1, 6))))
 fixtures = [[t, lang, tokenize(t, lang=lang)] for lang, ts in cases.items() for t in ts]
-spoken = ["สวัสดีครับ", "ตลาด", "ขโมย", "ถนน", "แสดง", "เสมอ", "ไสว", "เพชร", "เมตร", "องค์", "แพทย์", "สวน", "จริงๆ",
+spoken = ["สวัสดีครับ", "ตลาด", "ขโมย", "ถนน", "แสดง", "เสมอ", "ไสว", "ภาษาไทย", "อาหารไทย", "เพชร", "เมตร", "องค์", "แพทย์", "สวน", "จริงๆ",
           "ตลาดๆ", "ไป ตม. 5 โมง!", "สนุก", "กรรม", "กฤษณ์", "มโน", "หนู", "อย่า", "สร้าง"] + cases["th"]
 fixtures += [[t, "th-spoken", [list(p) for p in S.spoken_thai(t)]] for t in spoken]
 (root / "js/test/fixtures_th_lo_km.json").write_text(
