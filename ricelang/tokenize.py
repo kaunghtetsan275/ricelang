@@ -19,13 +19,16 @@ _BURMESE_CONSONANT = "က-အ"
 _OTHERS = r"၀-၉၊။!-/:-@[-`{-~\s."
 _BURMESE_OTHERS = r"ဣဤဥဦဧဩဪဿ၌၍၏၀-၉၊။!-/:-@[-`{-~\s.,"
 
+# A consonant is a syllable start unless it closes the previous syllable:
+# followed by asat (U+103A) or virama (U+1039), or by dot below (U+1037)
+# then asat -- the order UTN #11 recommends and most typed text uses.
 _BURMESE_SYLLABLE_RE = re.compile(
-    f"(?<![္])([{_BURMESE_CONSONANT}])(?![်္])|([{_BURMESE_OTHERS}])"
+    f"(?<![္])([{_BURMESE_CONSONANT}])(?![်္]|့်)|([{_BURMESE_OTHERS}])"
 )
 _KAREN_SYLLABLE_RE = re.compile(f"([{_KAREN_CONSONANT}])|([{_OTHERS}])")
-_SHAN_SYLLABLE_RE = re.compile(f"([{_SHAN_CONSONANT}])(?![်္])|([{_OTHERS}])")
+_SHAN_SYLLABLE_RE = re.compile(f"([{_SHAN_CONSONANT}])(?![်္]|့်)|([{_OTHERS}])")
 _MON_SYLLABLE_RE = re.compile(
-    f"(?<![္])([{_MON_CONSONANT}])(?![်္])|([{_OTHERS}])"
+    f"(?<![္])([{_MON_CONSONANT}])(?![်္]|့်)|([{_OTHERS}])"
 )
 
 _LATIN_AFTER_BURMESE_RE = re.compile(r"(?<=[က-ၴ])([a-zA-Z0-9])")

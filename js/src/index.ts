@@ -20,19 +20,20 @@ const BURMESE_OTHERS = "ဣဤဥဦဧဩဪဿ၌၍၏၀-၉၊။!-/:-@[-`{
 
 const VIRAMA = "္" // ္  (Myanmar sign virama / "stacker")
 const ASAT = "်" // ်  (Myanmar sign asat)
+const DOT_BELOW = "့" // ့  (Myanmar sign dot below); before asat in UTN #11 order
 
 // (?<![VIRAMA])([consonant])(?![ASAT VIRAMA])  |  ([others])
 const BURMESE_SYLLABLE_RE = new RegExp(
-  `(?<![${VIRAMA}])([${BURMESE_CONSONANT}])(?![${ASAT}${VIRAMA}])|([${BURMESE_OTHERS}])`,
+  `(?<![${VIRAMA}])([${BURMESE_CONSONANT}])(?![${ASAT}${VIRAMA}]|${DOT_BELOW}${ASAT})|([${BURMESE_OTHERS}])`,
   "gu",
 )
 const KAREN_SYLLABLE_RE = new RegExp(`([${KAREN_CONSONANT}])|([${OTHERS}])`, "gu")
 const SHAN_SYLLABLE_RE = new RegExp(
-  `([${SHAN_CONSONANT}])(?![${ASAT}${VIRAMA}])|([${OTHERS}])`,
+  `([${SHAN_CONSONANT}])(?![${ASAT}${VIRAMA}]|${DOT_BELOW}${ASAT})|([${OTHERS}])`,
   "gu",
 )
 const MON_SYLLABLE_RE = new RegExp(
-  `(?<![${VIRAMA}])([${MON_CONSONANT}])(?![${ASAT}${VIRAMA}])|([${OTHERS}])`,
+  `(?<![${VIRAMA}])([${MON_CONSONANT}])(?![${ASAT}${VIRAMA}]|${DOT_BELOW}${ASAT})|([${OTHERS}])`,
   "gu",
 )
 
