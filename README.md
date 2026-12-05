@@ -238,6 +238,12 @@ pds.tokenize("ສະບາຍດີ, ມື້ນີ້ 10 ໂມງ", lang="lo"
 >> ['ສະ', 'ບາຍ', 'ດີ', ',', 'ມື້', 'ນີ້', '10', 'ໂມງ']
 pds.tokenize("សួស្តី សប្បាយទេ?", lang="km")
 >> ['សួ', 'ស្តី', 'ស', 'ប្បាយ', 'ទេ', '?']
+
+# Thai spoken syllables: a hidden vowel gets its own piece
+pds.tokenize("สวัสดีครับ", lang="th", form="spoken")
+>> ['ส', 'วัส', 'ดี', 'ครับ']
+pds.spoken_thai("แสดงจริงๆ")   # with spoken syllables per piece
+>> [('แสดง', 2), ('จริง', 1), ('ๆ', 1)]
 ```
 
 Syllable-level tokenization supports 7 languages: Burmese, Karen, Mon and

@@ -124,7 +124,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     t = sub.add_parser("tokenize", help="tokenize `text` (syllable / word / BPE)")
     t.add_argument("text", help='text to tokenize, or "-" for stdin')
-    t.add_argument("--form", default="syllable", choices=("syllable", "word", "bpe"),
+    t.add_argument("--form", default="syllable", choices=("syllable", "word", "bpe", "spoken"),
                    help="tokenization style (default: syllable)")
     t.add_argument("--lang", default="mm",
                    help="for syllable: mm|karen|mon|shan|th|lo|km. "

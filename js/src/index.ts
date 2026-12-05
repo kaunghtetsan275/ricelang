@@ -9,9 +9,9 @@
  * are out of scope here.
  */
 
-import { syllablesKhmer, syllablesLao, syllablesThai } from "./syllable.ts"
+import { spokenThai, syllablesKhmer, syllablesLao, syllablesThai } from "./syllable.ts"
 
-export { syllablesKhmer, syllablesLao, syllablesThai }
+export { spokenThai, syllablesKhmer, syllablesLao, syllablesThai }
 
 export type Lang = "mm" | "karen" | "mon" | "shan" | "th" | "lo" | "km"
 

@@ -352,3 +352,83 @@ def _thai_post(toks: list[tuple[str, int, bool]]) -> list[tuple[str, int, bool]]
 def syllables_thai(text: str) -> list[str]:
     """Split Thai text into written syllables: ``สวัสดี`` -> ``['สวัส', 'ดี']``."""
     return _scan(text, _TH_SCRIPT, _thai_valid(), 12, _TH_ATTACH, _th_penalty, post=_thai_post)
+
+
+# ---------------------------------------------------------------- Thai, spoken
+#
+# A written Thai syllable can hold a spoken syllable whose vowel isn't
+# written: สวัส is sa-wat, ตลาด ta-laat. Spelling shows where: two consonants
+# at the start that are neither a true cluster (กร, คล, ...), a leading ห/อ
+# (หน, อย) nor a silent-ร pair (จร, สร) mean the first one carries a hidden
+# vowel. It splits off when the rest is a syllable of its own: ส|วัส, ต|ลาด,
+# ข|โมย, ถ|นน. With a written vowel in front (แสดง = sa-daeng) the two
+# spoken syllables' letters interleave, so the piece stays whole and counts
+# two. A letter read twice (สุขภาพ = suk-kha-phaap) needs word knowledge
+# and isn't handled.
+
+_TH_CLUSTER = re.compile(
+    "[กขค][รลว]|[ปพ][รล]|ตร|ผล|[บดฟ][รล]|ทร"   # true clusters (บร ดร ฟร in loans; ทร = s)
+    "|[จซศส]ร"                                   # silent ร: จริง, สร้าง
+    "|ห[งญนมยรลว]|อย"                            # leading ห/อ: one syllable
+)
+_TH_CONS = re.compile("[ก-ฮ]")
+_TH_PRE = "เแโใไ"
+
+
+# Letters that aren't read: C์ (with ิ/ุ, or two consonants: ทร์), and a
+# final ร after a consonant (เพชร, เมตร).
+_TH_SILENT = re.compile("[ก-ฮ]{1,2}[ิุ]?์|(?<=[ก-ฮ])ร$")
+
+
+def _th_hidden(c1: str, c2: str, rest: str, pre: bool = False) -> bool:
+    """Does consonant `c1`, followed by consonant `c2`, carry a hidden vowel?
+    `rest` is the syllable left once `c1` is taken out."""
+    if not _TH_CONS.fullmatch(c2) or c2 in "อฤฦ" or _TH_CLUSTER.fullmatch(c1 + c2):   # กฤษ: ฤ is a vowel
+        return False
+    heard = _TH_SILENT.sub("", rest)
+    tail = heard[heard.index(c2) + 1:] if c2 in heard else ""   # องค์, แพทย์, เพชร: c2 is the final
+    if (not tail and not (pre and rest[0] in "ใไ")) or tail.startswith("ร") and c2 == "ร":   # สม; ไสว; กรรม
+        return False
+    if c2 == "ว" and _TH_CONS.fullmatch(tail):        # สวน: ว is the vowel -ua-
+        return False
+    return bool(_TH_GRAMMAR.fullmatch(rest))
+
+
+def _th_spoken(syl: str) -> list[tuple[str, int]]:
+    if len(syl) > 2 and _TH_CONS.fullmatch(syl[0]):
+        c1, rest = syl[0], syl[1:]
+        if rest[0] in _TH_PRE and len(rest) > 1:                 # ข|โมย, ม|โน
+            hidden = _TH_GRAMMAR.fullmatch(rest) and not _TH_CLUSTER.fullmatch(c1 + rest[1])
+        else:
+            hidden = _th_hidden(c1, rest[0], rest)
+        if hidden:
+            return [(c1, 1)] + _th_spoken(rest)
+    if len(syl) > 2 and syl[0] in _TH_PRE and _TH_CONS.fullmatch(syl[1]):
+        if _th_hidden(syl[1], syl[2], syl[0] + syl[2:], pre=True):   # แสดง, เสมอ, ไสว
+            return [(syl, 2)]
+    return [(syl, 1)]
+
+
+def spoken_thai(text: str) -> list[tuple[str, int]]:
+    """Split Thai text into spoken syllables, as written pieces with the
+    number of spoken syllables each holds: ``สวัสดี`` -> ``[('ส', 1),
+    ('วัส', 1), ('ดี', 1)]``; ``แสดง`` -> ``[('แสดง', 2)]``. ๆ repeats
+    the syllable before it and counts the same; other non-Thai tokens count
+    0."""
+    out: list[tuple[str, int]] = []
+    prev = 0   # spoken syllables in the last written syllable
+    for tok in syllables_thai(text):
+        if tok.endswith(".") and _TH_ABBREV.fullmatch(tok[:-1]):   # ตม. is read letter by letter
+            pieces = [(c, 1) for c in tok[:-2]] + [(tok[-2:], 1)]
+            prev = len(pieces)
+            out += pieces
+        elif _TH_CONS.match(tok) or tok[:1] in _TH_PRE:
+            pieces = _th_spoken(tok)
+            prev = sum(n for _, n in pieces)
+            out += pieces
+        elif tok == "ๆ":
+            out.append((tok, prev))
+        else:
+            out.append((tok, 0))
+            prev = 0
+    return out

@@ -10,7 +10,7 @@ from typing import Literal
 import pycrfsuite
 
 Lang = Literal["mm", "karen", "mon", "shan", "th", "lo", "km"]
-Form = Literal["syllable", "word", "bpe"]
+Form = Literal["syllable", "word", "bpe", "spoken"]
 
 _KAREN_CONSONANT = "ကခဂဃငစဆၡညတထဒနပဖဘမယရလဝသဟအဧၦ"
 _SHAN_CONSONANT = "ၵၶငၸသၹၺတထၼပၽၾမယလဝရႁဢၷႀၻၿ"
@@ -137,6 +137,9 @@ def tokenize(text: str, lang: str = "mm", form: Form = "syllable") -> list[str]:
       of ``"mm"``, ``"karen"``, ``"mon"``, ``"shan"``, or ``"th"``, ``"lo"``,
       ``"km"`` (also ``"thai"``, ``"lao"``, ``"khmer"``). Thai, Lao and Khmer
       are lossless: tokens join back to the text minus its whitespace.
+    - ``form="spoken"`` — Thai only: spoken syllables as written pieces, so a
+      hidden vowel gets its own piece (สวัสดี -> ส, วัส, ดี). See
+      ``ricelang.spoken_thai`` for how many spoken syllables each piece holds.
     - ``form="word"`` — CRF-based word segmentation (Burmese only).
     - ``form="bpe"`` — Byte-Pair Encoding subwords. ``lang`` selects the
       bundled tokenizer: ``"multi"`` (default for BPE) uses the multilingual
@@ -144,6 +147,11 @@ def tokenize(text: str, lang: str = "mm", form: Form = "syllable") -> list[str]:
       (``mya``, ``ksw``, ``pwo``, ``kvq``, ``cnh``, ``cfm``, ``ctd``,
       ``eky``, ``shn``).
     """
+    if form == "spoken":
+        if _GRAMMAR_LANGS.get(lang) != "thai":
+            raise ValueError('form="spoken" is for Thai only (lang="th")')
+        from .syllable import spoken_thai
+        return [piece for piece, _ in spoken_thai(text)]
     if form == "word":
         return _segment_word(text).strip().split()
     if form == "bpe":

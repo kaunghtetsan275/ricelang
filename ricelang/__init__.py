@@ -7,6 +7,7 @@ Hakha/Falam/Tedim Chin, Eastern Kayah, Shan), Burmese tokenization
 
 from .convert import cvt2uni, cvt2zg, cvt2zgi
 from .detect import detect, predict
+from .syllable import spoken_thai
 from .tokenize import Tokenize, tokenize
 
 __version__ = "0.6.1"
@@ -18,6 +19,7 @@ __all__ = [
     "detect",
     "predict",
     "tokenize",
+    "spoken_thai",
     "Tokenize",
     "__version__",
 ]

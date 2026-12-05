@@ -59,6 +59,13 @@ ricelang tokenize --lang th "สวัสดีครับ"
 # ดี
 # ครับ
 
+# spoken — Thai spoken syllables, hidden vowels split off
+ricelang tokenize --lang th --form spoken "สวัสดีครับ"
+# ส
+# วัส
+# ดี
+# ครับ
+
 # word — CRF segmentation, Burmese only
 ricelang tokenize --form word "ဖေဖေနဲ့မေမေ၏ကျေးဇူး"
 # ဖေဖေ

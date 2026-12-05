@@ -3,6 +3,15 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
+## Unreleased
+
+- New: Thai spoken syllables. `tokenize(text, lang="th", form="spoken")` (and
+  `ricelang tokenize --form spoken`) splits a hidden vowel's consonant off
+  (สวัสดี → ส|วัส|ดี), and `spoken_thai(text)` gives each piece with its
+  number of spoken syllables (แสดง counts 2). Spelling rules only, no model:
+  on a lesson app's 140 hyphenated words it matches PyThaiNLP's neural
+  `pronunciate` (130 each). The JS package gets `spokenThai`.
+
 ## 0.6.1 — Thai syllable fixes
 
 - Thai syllables: fixed เคลม (was เค|ลม), มังสวิรัติ (was มังส|วิ|รัติ) and

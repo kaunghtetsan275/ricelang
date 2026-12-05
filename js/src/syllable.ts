@@ -217,3 +217,65 @@ function thaiPost(toks: Tok[]): Tok[] {
 export function syllablesThai(text: string): string[] {
   return scan(text, G.TH_SCRIPT, thaiValid(), 12, TH_ATTACH, thPenalty, thaiPost)
 }
+
+// ---------------------------------------------------------------- Thai, spoken
+// See ricelang/syllable.py for the hidden-vowel rule and its limits.
+
+const TH_CLUSTER = anchored(G.TH_CLUSTER)
+const TH_GRAMMAR = anchored(G.TH_GRAMMAR)
+const TH_SILENT = new RegExp(G.TH_SILENT, "gu")
+const TH_CONS = /^[ก-ฮ]$/u
+
+function thHidden(c1: string, c2: string, rest: string, pre = false): boolean {
+  if (!TH_CONS.test(c2) || "อฤฦ".includes(c2) || TH_CLUSTER.test(c1 + c2)) return false
+  const heard = rest.replace(TH_SILENT, "")
+  const k = heard.indexOf(c2)
+  const tail = k >= 0 ? heard.slice(k + 1) : ""
+  if ((!tail && !(pre && "ใไ".includes(rest[0]))) || (tail.startsWith("ร") && c2 === "ร")) return false
+  if (c2 === "ว" && TH_CONS.test(tail)) return false
+  return TH_GRAMMAR.test(rest)
+}
+
+function thSpoken(syl: string): [string, number][] {
+  if (syl.length > 2 && TH_CONS.test(syl[0])) {
+    const c1 = syl[0]
+    const rest = syl.slice(1)
+    const hidden =
+      G.TH_PRE.includes(rest[0]) && rest.length > 1
+        ? TH_GRAMMAR.test(rest) && !TH_CLUSTER.test(c1 + rest[1])
+        : thHidden(c1, rest[0], rest)
+    if (hidden) return [[c1, 1] as [string, number]].concat(thSpoken(rest))
+  }
+  if (syl.length > 2 && G.TH_PRE.includes(syl[0]) && TH_CONS.test(syl[1])) {
+    if (thHidden(syl[1], syl[2], syl[0] + syl.slice(2), true)) return [[syl, 2]]
+  }
+  return [[syl, 1]]
+}
+
+/**
+ * Split Thai text into spoken syllables, as written pieces with the number of
+ * spoken syllables each holds: `สวัสดี` → `[["ส", 1], ["วัส", 1], ["ดี", 1]]`;
+ * `แสดง` → `[["แสดง", 2]]`. ๆ counts like the syllable before it; other
+ * non-Thai tokens count 0.
+ */
+export function spokenThai(text: string): [string, number][] {
+  const out: [string, number][] = []
+  let prev = 0
+  for (const tok of syllablesThai(text)) {
+    if (tok.endsWith(".") && TH_ABBREV.test(tok.slice(0, -1))) {
+      const pieces: [string, number][] = [...tok.slice(0, -2)].map((c) => [c, 1])
+      pieces.push([tok.slice(-2), 1])
+      prev = pieces.length
+      out.push(...pieces)
+    } else if (/^[ก-ฮ]/u.test(tok) || G.TH_PRE.includes(tok[0])) {
+      const pieces = thSpoken(tok)
+      prev = pieces.reduce((a, [, n]) => a + n, 0)
+      out.push(...pieces)
+    } else if (tok === "ๆ") out.push([tok, prev])
+    else {
+      out.push([tok, 0])
+      prev = 0
+    }
+  }
+  return out
+}

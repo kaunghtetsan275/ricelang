@@ -5,6 +5,7 @@ ricelang exposes three tokenization modes via the same `tokenize()` function:
 | `form` | Algorithm | Languages |
 |---|---|---|
 | `"syllable"` (default) | Regex-based syllable split; grammar + syllable list for Thai, Lao, Khmer | Burmese (`mm`), Karen (`karen`), Mon (`mon`), Shan (`shan`), Thai (`th`), Lao (`lo`), Khmer (`km`) |
+| `"spoken"` | Spoken syllables as written pieces (hidden vowels split off) | Thai only |
 | `"word"` | CRF word segmentation | Burmese only |
 | `"bpe"` | Byte-pair encoding subwords | Per-language model (24 langs) + multilingual (`multi`) |
 
@@ -51,7 +52,8 @@ PyThaiNLP, CC0).
   (`1,500`, `088-888-8888`), Latin words (`iPhone15`), punctuation runs
   (`...`, `!!`) and emoji are their own tokens; ๆ, ฯ and ៗ are too.
 - **Written syllables, not spoken ones.** Thai ตลาด (tà-làat) is one token,
-  as in its spelling. Khmer and Lao are split the same way.
+  as in its spelling. Khmer and Lao are split the same way. For Thai spoken
+  syllables, see `form="spoken"` below.
 - Stretched words (มากกก, โว้ยย) stay whole, and Thai abbreviations keep their
   dot (รพ.).
 
@@ -66,6 +68,37 @@ How they compare, measured on 2026-12-05 with `scripts/eval_syllables.py`
 
 The Khmer misses are mostly Pali and Sanskrit words with vowels that are
 spoken but not written, which no spelling-based split can get.
+
+### Thai spoken syllables
+
+A written Thai syllable can hold a spoken one whose vowel isn't written:
+สวัส is sa-wat, ตลาด ta-laat. `form="spoken"` splits the hidden vowel's
+consonant off, and `spoken_thai` says how many spoken syllables each piece
+holds:
+
+```python
+from ricelang import spoken_thai, tokenize
+
+tokenize("สวัสดี ตลาด ขโมย", lang="th", form="spoken")
+# ['ส', 'วัส', 'ดี', 'ต', 'ลาด', 'ข', 'โมย']
+spoken_thai("แสดงจริงๆ")
+# [('แสดง', 2), ('จริง', 1), ('ๆ', 1)]
+```
+
+It works from spelling alone. Two consonants at the start that are neither a
+true cluster (กร, คล), a leading ห/อ (หน, อย) nor a silent-ร pair (จร, สร)
+mean the first carries a hidden vowel. Silent letters (องค์, เพชร) are
+skipped, and ๆ counts like the syllable before it. Limits:
+
+- With a written vowel in front (แสดง = sa-daeng) the two syllables' letters
+  interleave, so the piece stays whole and counts 2.
+- Letters read twice (สุขภาพ = suk-kha-phaap, ผลไม้ = phon-la-mai) need word
+  knowledge and count one syllable each. So do บริ- (bɔɔ-rí) and a few
+  loanwords.
+
+On the 140 hyphenated words of a Thai lesson app it agrees with PyThaiNLP's
+neural `pronunciate` on the same number of words (130); the misses are mostly
+letters read twice, which `pronunciate` misses too.
 
 ## Word (Burmese only, CRF-based)
 

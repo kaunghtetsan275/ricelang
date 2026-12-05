@@ -42,6 +42,9 @@ lines = [
     f"export const TH_S_CLUSTER = {json.dumps(src(S._TH_S_CLUSTER), ensure_ascii=False)}",
     f"export const TH_S_COST = {S._TH_S_COST}",
     f"export const TH_ABBREV = {json.dumps(src(S._TH_ABBREV), ensure_ascii=False)}",
+    f"export const TH_CLUSTER = {json.dumps(src(S._TH_CLUSTER), ensure_ascii=False)}",
+    f"export const TH_SILENT = {json.dumps(src(S._TH_SILENT), ensure_ascii=False)}",
+    f"export const TH_PRE = {json.dumps(S._TH_PRE, ensure_ascii=False)}",
     "// Thai syllable list: syllable and cost, tab-separated, one per line.",
     "export const TH_SYLLABLES = " + json.dumps("\n".join(f"{w}\t{th_cost(w)!r}" for w in th_words), ensure_ascii=False),
     "",
@@ -68,6 +71,9 @@ for _ in range(150):
     cases["lo"].append("".join(random.choices(lo_syl, k=random.randint(1, 6))))
     cases["km"].append("".join(random.choices(km_syl, k=random.randint(1, 6))))
 fixtures = [[t, lang, tokenize(t, lang=lang)] for lang, ts in cases.items() for t in ts]
+spoken = ["สวัสดีครับ", "ตลาด", "ขโมย", "ถนน", "แสดง", "เสมอ", "ไสว", "เพชร", "เมตร", "องค์", "แพทย์", "สวน", "จริงๆ",
+          "ตลาดๆ", "ไป ตม. 5 โมง!", "สนุก", "กรรม", "กฤษณ์", "มโน", "หนู", "อย่า", "สร้าง"] + cases["th"]
+fixtures += [[t, "th-spoken", [list(p) for p in S.spoken_thai(t)]] for t in spoken]
 (root / "js/test/fixtures_th_lo_km.json").write_text(
     json.dumps(fixtures, ensure_ascii=False, indent=0), encoding="utf-8", newline="\n")
 print(f"wrote js/src/grammar.ts and {len(fixtures)} fixtures", file=sys.stderr)

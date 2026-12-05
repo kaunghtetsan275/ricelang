@@ -35,6 +35,11 @@ Split into syllables. `lang` is one of `"mm"` (Burmese, default), `"karen"`,
 Thai, Lao and Khmer never drop text. `syllables` is an alias;
 `syllablesThai`, `syllablesLao` and `syllablesKhmer` are exported too.
 
+### `spokenThai(text)` → `[string, number][]`
+Thai spoken syllables as written pieces with the number of spoken syllables
+each holds: `spokenThai("สวัสดี")` → `[["ส", 1], ["วัส", 1], ["ดี", 1]]`,
+`spokenThai("แสดง")` → `[["แสดง", 2]]`.
+
 ### `hasMyanmar(text)` → `boolean`
 True if the text contains any Myanmar-family script character (main block +
 Extended-A/B).

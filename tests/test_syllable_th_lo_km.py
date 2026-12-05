@@ -4,7 +4,7 @@ import re
 
 import pytest
 
-from ricelang import tokenize
+from ricelang import spoken_thai, tokenize
 
 
 def lossless(text, lang):
@@ -124,3 +124,39 @@ def test_aliases(alias, lang):
 
 def test_empty():
     assert tokenize("", lang="th") == [] and tokenize("   ", lang="lo") == []
+
+
+# ---------------------------------------------------------------- Thai, spoken
+
+@pytest.mark.parametrize("text,expected", [
+    ("สวัสดีครับ", [("ส", 1), ("วัส", 1), ("ดี", 1), ("ครับ", 1)]),
+    ("ตลาด", [("ต", 1), ("ลาด", 1)]),
+    ("ขโมย", [("ข", 1), ("โมย", 1)]),
+    ("ถนน", [("ถ", 1), ("นน", 1)]),
+    ("แสดง", [("แสดง", 2)]),               # interleaved letters: one piece, two syllables
+    ("ไสว", [("ไสว", 2)]),
+    ("เพชร", [("เพชร", 1)]),               # silent final ร
+    ("องค์", [("องค์", 1)]),
+    ("แพทย์", [("แพทย์", 1)]),
+    ("สวน", [("สวน", 1)]),                 # ว is the vowel
+    ("จริง", [("จริง", 1)]),               # silent ร
+    ("หนู", [("หนู", 1)]),                 # leading ห
+    ("กรุง", [("กรุง", 1)]),               # true cluster
+    ("จริงๆ", [("จริง", 1), ("ๆ", 1)]),
+    ("ตลาดๆ", [("ต", 1), ("ลาด", 1), ("ๆ", 2)]),
+    ("ไป ตม. 5 โมง!", [("ไป", 1), ("ต", 1), ("ม.", 1), ("5", 0), ("โมง", 1), ("!", 0)]),
+])
+def test_spoken_thai(text, expected):
+    assert spoken_thai(text) == expected
+
+
+def test_spoken_form():
+    assert tokenize("สวัสดี แสดง", lang="th", form="spoken") == ["ส", "วัส", "ดี", "แสดง"]
+    assert tokenize("สวัสดี", lang="thai", form="spoken") == ["ส", "วัส", "ดี"]
+    with pytest.raises(ValueError):
+        tokenize("ສະບາຍດີ", lang="lo", form="spoken")
+
+
+def test_spoken_lossless():
+    text = MIXED["th"] + " สวัสดีแสดงตลาดๆ"
+    assert "".join(p for p, _ in spoken_thai(text)) == re.sub(r"\s", "", text)
