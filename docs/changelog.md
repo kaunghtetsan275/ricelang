@@ -3,7 +3,7 @@
 GitHub releases mirror this changelog and link to the diffs:
 <https://github.com/kaunghtetsan275/ricelang/releases>.
 
-## Unreleased
+## 0.6.3 — Thai spoken syllable fix
 
 - Thai spoken syllables: ไทย (and other ไ-C-ย words) counted 2; the ย is
   silent, so it now counts 1.

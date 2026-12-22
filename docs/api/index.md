@@ -38,7 +38,7 @@ with the original pyidaungsu API.
 
 ### `ricelang.__version__`
 
-The installed library version, e.g. `"0.6.2"`.
+The installed library version, e.g. `"0.6.3"`.
 
 ## Lower-level utilities
 
